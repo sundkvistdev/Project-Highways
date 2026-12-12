@@ -1,0 +1,39 @@
+{
+	"name": "project-highways",
+	"version": "1.0.0",
+	"description": "A project for a website intended for designing US Highways.",
+	"keywords": [
+		"project",
+		"highways",
+		"projecthighways",
+		"highway",
+		"mutcd",
+		"america",
+		"roadways"
+	],
+	"homepage": "https://github.com/sundkvistdev/Project-Highways#readme",
+	"bugs": {
+		"url": "https://github.com/sundkvistdev/Project-Highways/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/sundkvistdev/Project-Highways.git"
+	},
+	"license": "ISC",
+	"author": "samsoft",
+	"type": "module",
+	"main": "src/index.ts",
+	"directories": {
+		"doc": "docs"
+	},
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"devDependencies": {
+		"typescript": "^7.0.2",
+		"vite": "^8.4.2"
+	},
+	"dependencies": {
+		"fflate": "^0.8.4"
+	}
+}

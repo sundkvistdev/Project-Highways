@@ -1,0 +1,66 @@
+{
+	"type": "project-highways:metrics",
+	"atlasFilePath": "packed_atlas.png",
+	"atlasSize": [1024, 659],
+	"spriteCount": 98,
+	"rows": {
+		"upper_A": {
+			"y0": 418,
+			"y1": 466,
+			"baseline_y_solid": 457,
+			"baseline_offset": 39,
+			"solid_top": 422,
+			"solid_bottom": 457,
+			"height": 48,
+			"capHeight_solid": 35
+		},
+		"lower_A": {
+			"y0": 477,
+			"y1": 531,
+			"baseline_y_solid": 515,
+			"baseline_offset": 38,
+			"solid_top_ascender": 481,
+			"solid_top_xheight": 490,
+			"solid_bottom_non_desc": 515,
+			"solid_bottom_desc_max": 526,
+			"descender_depth_max": 11,
+			"height": 54,
+			"xHeight_solid": 25
+		},
+		"digits_A": {
+			"y0": 534,
+			"y1": 579,
+			"baseline_y_solid": 572,
+			"baseline_offset": 38,
+			"solid_top": 538,
+			"solid_bottom": 572,
+			"height": 45,
+			"capHeight_solid": 34
+		},
+		"punct_B": {
+			"y0": 549,
+			"y1": 593,
+			"baseline_y_solid": 585,
+			"baseline_offset": 36,
+			"solid_top": 555,
+			"solid_bottom_comma_tail": 587,
+			"height": 44
+		},
+		"fractions_B": {
+			"y0": 428,
+			"y1": 484,
+			"baseline_y_solid": 479,
+			"baseline_offset": 51,
+			"solid_top": 432,
+			"solid_bottom": 479,
+			"height": 56
+		}
+	},
+	"glyphNames": {
+		"uppercase": "A-Z",
+		"lowercase": "a-z",
+		"digits": "0-9",
+		"punctuation": "period, comma, dollar, slash, hyphen, ampersand",
+		"fractions": "frac_1_2, frac_1_4, frac_3_4"
+	}
+}
