@@ -1,6 +1,6 @@
 import { WindowManager } from "./WindowManager";
 import { Window } from "./Window";
-import { loadImage, loadJson } from "../sign_engine/SignUtils";
+import { SignEngine } from "../sign_engine/SignEngine";
 
 let logsHooked = false;
 function hookLogs(
@@ -105,17 +105,92 @@ export class WindowCreator {
 			title: "Sign Manager",
 			innerHTML: `
 				<div style="display: flex; flex-direction: row;">
+					<style>
+						.-signmaker-grp {
+							display: flex;
+							flex-direction: column;
+							margin: 0.25rem;
+							padding: 0.25rem;
+							border: 1px dashed #c0c0c0;
+							gap: 0.25rem;
+							
+							& input {
+								padding: 0 1rem;
+								border: none;
+								background-color: #f0f0f0;
+								color: black;
+								font-family: "Sans Serif Collection", "sans-serif";
+								
+								&:focus {
+									background-color: #ffffff;
+									outline: 0.125rem solid #c0c0c0;
+								}
+							}
+							
+							& button {
+								padding: 0 1rem;
+								border: none;
+								background-color: #6354ff;
+								color: white;
+								font-family: "Sans Serif Collection", "sans-serif";
+								
+								&:hover {
+									background-color: #3c32b6;
+								}
+								
+								&:active {
+									background-color: #251bab;
+								}
+							}
+						}
+						.-signmaker-bar {
+							display: flex;
+							flex-direction: row;
+							gap: 0.25rem;
+							
+							& > * {
+								min-width: 0;
+								flex: 1 1;
+							}
+						}
+					</style>
 					<div>
-						<canvas id="-signmanager-canvas" style="background-color: #000000" width="600" height="400"></canvas>
+						<canvas id="-signmaker-canvas" style="background-color: #000000" width="600" height="400"></canvas>
 					</div>
-					<div style="display: flex; flex-direction: column">
-						<input id="-signmanager-input-text" type="text" placeholder="TEXT"/>
-						<button id="-signmanager-button-show-text">Show Text</button>
-						<button id="-signmanager-button-clear">Clear</button>
-						<label>
-							<input id="-signmanager-checkbox-show-outlines" type="checkbox"/>
-							Show Outlines
-						</label>
+					<div style="display: flex; flex-direction: column; overflow: clip scroll; max-width: 24rem; max-height: 48rem;">
+						<div class="-signmaker-grp">
+							<span>Common Tools</span>
+							<button id="-signmaker-button-clear">Clear</button>
+						</div>
+					
+						<div class="-signmaker-grp">
+							<span>Text Creator</span>
+							<div class="-signmaker-bar">
+								<input id="-signmaker-input-text-x" placeholder="Text X">
+								<input id="-signmaker-input-text-y" placeholder="Text Y">
+							</div>
+							<input id="-signmaker-input-text-color" placeholder="Text Color">
+							<input id="-signmaker-input-text" placeholder="Text">
+							<button id="-signmaker-button-create-text">Create Text</button>
+						</div>
+					
+						<div class="-signmaker-grp">
+							<span>Panel Creator</span>
+							<div class="-signmaker-bar">
+								<input id="-signmaker-input-panel-x" placeholder="Panel X">
+								<input id="-signmaker-input-panel-y" placeholder="Panel Y">
+								<button id="-signmaker-button-create-panel">Create Panel</button>
+							</div>
+						</div>
+						
+						<div class="-signmaker-grp">
+							<span>Shield Creator</span>
+							<div class="-signmaker-bar">
+								<input id="-signmaker-input-shield-x" placeholder="Shield X">
+								<input id="-signmaker-input-shield-y" placeholder="Shield Y">
+								<button id="-signmaker-button-create-shield">Create Shield</button>
+							</div>
+						</div>
 					</div>
 				</div>
 			`,
@@ -123,129 +198,27 @@ export class WindowCreator {
 
 		const windowEl = window.element;
 
-		const canvas = windowEl.querySelector("#-signmanager-canvas") as HTMLCanvasElement;
-		const inputText = windowEl.querySelector("#-signmanager-input-text") as HTMLInputElement;
-		const buttonShowText = windowEl.querySelector("#-signmanager-button-show-text") as HTMLButtonElement;
-		const buttonClear = windowEl.querySelector("#-signmanager-button-clear") as HTMLButtonElement;
-		const checkboxShowOutlines = windowEl.querySelector("#-signmanager-checkbox-show-outlines") as HTMLInputElement;
+		const canvas = windowEl.querySelector("#-signmaker-canvas") as HTMLCanvasElement;
 
 		const ctx = canvas.getContext("2d");
-
 		if (ctx === null)
-			throw new Error("Sign establisher canvas failed to load");
+			throw new Error("Canvas context inaccessible");
 
-		const uv = await loadJson(new URL("packages/hwy_sprites/uv.json", globalThis.location.origin)) as Partial<Record<string, UvDef>>;
+		const signEngine = new SignEngine(canvas);
+		await signEngine.loadResourcesAsync();
 
-		const fallbackUv = {
-			x: 0, y: 0, w: 0, h: 0, baseline: null,
-		} satisfies UvDef;
-
-		const entry = (key: string): [string, UvDef] => [
-			key,
-			uv[key] ?? fallbackUv,
-		];
-
-		const fixedMap: Partial<Record<string, UvDef>> = Object.fromEntries([
-			entry("panel_green_border_tall"),
-			..."0123456789".split("").map(entry),
-			..."abcdefghijklmnopqrstuvwxyz".split("").map(entry),
-			..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(entry),
-			entry("arrow_down"),
-			entry("comma"),
-			entry("period"),
-			entry("hyphen"),
-		]);
-
-		const atl = await loadImage(new URL("packages/hwy_sprites/packed_atlas.png", globalThis.location.origin));
-
-		const renderUv = (...e: UvEnt[]) => {
-			for (let i = 0; i < e.length; i++) {
-				const ent = e[i];
-				const uv = fixedMap[ent.k] ?? fallbackUv;
-				ctx.drawImage(
-					atl,
-					uv.x,
-					uv.y,
-					uv.w,
-					uv.h,
-					ent.x,
-					ent.y,
-					ent.w ?? 16,
-					ent.h ?? 16,
-				);
-			}
-		};
-
-		let showOutlines = false;
-		const renderText = (text: string) => {
-			const chars = text.split("");
-			const lheight = 20;
-			let acc = 0;
-			for (let i = 0; i < chars.length; i++) {
-				let k;
-				switch (chars[i]) {
-					case ",":
-						k = "comma";
-						break;
-					case ".":
-						k = "period";
-						break;
-					case "-":
-						k = "hyphen";
-						break;
-					case " ":
-						k = "space";
-						break;
-					default:
-						k = chars[i];
-						break;
-				}
-				if (fixedMap[k] === undefined)
-					console.warn(`uv not loaded: ${k}`)
-				const uv = fixedMap[k] ?? fallbackUv;
-				const x = acc;
-				const y = lheight * 2 - (uv.baseline ?? 0);
-				const w = k !== "space" ? uv.w : 10;
-				const h = uv.h;
-				renderUv({
-					k, x, y, w, h,
-				});
-				if (showOutlines) {
-					ctx.strokeStyle = "#ff00ff";
-					ctx.lineWidth = 1;
-					ctx.strokeRect(x, y, w, h);
-				}
-				acc += w;
-			}
-		};
-
-		buttonShowText.onclick = () => {
-			showOutlines = checkboxShowOutlines.checked;
-			renderText(inputText.value);
-		};
-
-		buttonClear.onclick = () => {
-			ctx.clearRect(0, 0, canvas.width, canvas.height);
-		};
-
-		renderText("INITIAL TEST - Passed.");
-
+		signEngine.drawSignPanel(10, 10, canvas.width - 10 * 2, canvas.height - 10 * 2);
+		signEngine.drawText("INITIAL TEST - Passed.", 40, 40, 1.1);
+		signEngine.drawText("Your signage is working.", 40, 100, 0.8);
+		signEngine.drawUsRouteShield(50, 160, 0.8);
+		signEngine.drawText("1", 95, 175, 2, "#000000");
+		signEngine.drawUsRouteShield(232, 160, 0.8);
+		signEngine.drawText("3", 265, 175, 2, "#000000");
+		signEngine.drawUsRouteShield(438, 160, 0.8);
+		signEngine.drawText("66", 447, 180, 1.8, "#000000");
+		signEngine.drawAtlasGlyph("arrow_down", 62, 280);
+		signEngine.drawAtlasGlyph("arrow_down", 245, 280);
+		signEngine.drawAtlasGlyph("arrow_down", 450, 280);
 		return window;
 	}
-}
-
-interface UvDef {
-	x: number;
-	y: number;
-	w: number;
-	h: number;
-	baseline: number | null;
-}
-
-interface UvEnt {
-	k: string;
-	x: number;
-	y: number;
-	w?: number;
-	h?: number;
 }

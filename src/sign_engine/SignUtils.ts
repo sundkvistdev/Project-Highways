@@ -1,25 +1,26 @@
-export function loadImage(src: URL): Promise<HTMLImageElement> {
+export function loadImage(url: URL): Promise<HTMLImageElement> {
 	return new Promise<HTMLImageElement>((resolve, reject) => {
 		const image = new Image();
+
 		image.onload = () => {
 			resolve(image);
 			return;
 		};
+
 		image.onerror = (event, source, lineno, colno, error) => {
 			reject(error);
 			return;
 		};
-		image.src = src.href;
+
+		image.src = url.href;
 	});
 }
 
-export function loadJson(src: URL): Promise<unknown> {
-	return new Promise<unknown>(async (resolve, reject) => {
-		const resp = await fetch(src);
-		if (!resp.ok) {
-			reject(resp.status);
-			return;
-		}
-		resolve(resp.json());
-	});
+export async function loadJson(url: URL): Promise<unknown> {
+	const resp = await fetch(url);
+
+	if (!resp.ok)
+		throw new Error(`Failed to load JSON resource: "${url.href}"`);
+
+	return await resp.json();
 }
