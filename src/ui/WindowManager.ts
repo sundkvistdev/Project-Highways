@@ -39,7 +39,6 @@ export class WindowManager {
 		if (!this._windows.includes(window))
 			return;
 		window.removeElement();
-		this._root.removeChild(window.element);
 		const index = this._windows.indexOf(window);
 		if (index !== -1)
 			this._windows.splice(index, 1);

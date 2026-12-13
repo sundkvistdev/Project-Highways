@@ -1,4 +1,5 @@
 import { WindowManager } from "./ui/WindowManager";
+import { WindowCreator } from "./ui/WindowCreator";
 
 async function main() {
 	const windowManager = new WindowManager();
@@ -15,6 +16,9 @@ async function main() {
 			height="400"></canvas>
 		`,
 	}).element;
+
+	const wc = new WindowCreator(windowManager);
+	wc.createLogWindow();
 
 	const canvas = el.querySelector("#signEstablisherCanvas") as HTMLCanvasElement;
 	const ctx = canvas.getContext("2d");
@@ -66,6 +70,8 @@ async function main() {
 		0, 0,
 		canvas.width, canvas.height,
 	);
+
+
 }
 
 main();
