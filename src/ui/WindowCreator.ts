@@ -1,5 +1,6 @@
 import { WindowManager } from "./WindowManager";
 import { Window } from "./Window";
+import { loadImage, loadJson } from "../sign_engine/SignUtils";
 
 let logsHooked = false;
 function hookLogs(
@@ -98,4 +99,153 @@ export class WindowCreator {
 
 		return window;
 	}
+
+	public async createSignManagerWindow(): Promise<Window> {
+		const window = this._windowManager.createWindow({
+			title: "Sign Manager",
+			innerHTML: `
+				<div style="display: flex; flex-direction: row;">
+					<div>
+						<canvas id="-signmanager-canvas" style="background-color: #000000" width="600" height="400"></canvas>
+					</div>
+					<div style="display: flex; flex-direction: column">
+						<input id="-signmanager-input-text" type="text" placeholder="TEXT"/>
+						<button id="-signmanager-button-show-text">Show Text</button>
+						<button id="-signmanager-button-clear">Clear</button>
+						<label>
+							<input id="-signmanager-checkbox-show-outlines" type="checkbox"/>
+							Show Outlines
+						</label>
+					</div>
+				</div>
+			`,
+		});
+
+		const windowEl = window.element;
+
+		const canvas = windowEl.querySelector("#-signmanager-canvas") as HTMLCanvasElement;
+		const inputText = windowEl.querySelector("#-signmanager-input-text") as HTMLInputElement;
+		const buttonShowText = windowEl.querySelector("#-signmanager-button-show-text") as HTMLButtonElement;
+		const buttonClear = windowEl.querySelector("#-signmanager-button-clear") as HTMLButtonElement;
+		const checkboxShowOutlines = windowEl.querySelector("#-signmanager-checkbox-show-outlines") as HTMLInputElement;
+
+		const ctx = canvas.getContext("2d");
+
+		if (ctx === null)
+			throw new Error("Sign establisher canvas failed to load");
+
+		const uv = await loadJson(new URL("packages/hwy_sprites/uv.json", globalThis.location.origin)) as Partial<Record<string, UvDef>>;
+
+		const fallbackUv = {
+			x: 0, y: 0, w: 0, h: 0, baseline: null,
+		} satisfies UvDef;
+
+		const entry = (key: string): [string, UvDef] => [
+			key,
+			uv[key] ?? fallbackUv,
+		];
+
+		const fixedMap: Partial<Record<string, UvDef>> = Object.fromEntries([
+			entry("panel_green_border_tall"),
+			..."0123456789".split("").map(entry),
+			..."abcdefghijklmnopqrstuvwxyz".split("").map(entry),
+			..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(entry),
+			entry("arrow_down"),
+			entry("comma"),
+			entry("period"),
+			entry("hyphen"),
+		]);
+
+		const atl = await loadImage(new URL("packages/hwy_sprites/packed_atlas.png", globalThis.location.origin));
+
+		const renderUv = (...e: UvEnt[]) => {
+			for (let i = 0; i < e.length; i++) {
+				const ent = e[i];
+				const uv = fixedMap[ent.k] ?? fallbackUv;
+				ctx.drawImage(
+					atl,
+					uv.x,
+					uv.y,
+					uv.w,
+					uv.h,
+					ent.x,
+					ent.y,
+					ent.w ?? 16,
+					ent.h ?? 16,
+				);
+			}
+		};
+
+		let showOutlines = false;
+		const renderText = (text: string) => {
+			const chars = text.split("");
+			const lheight = 20;
+			let acc = 0;
+			for (let i = 0; i < chars.length; i++) {
+				let k;
+				switch (chars[i]) {
+					case ",":
+						k = "comma";
+						break;
+					case ".":
+						k = "period";
+						break;
+					case "-":
+						k = "hyphen";
+						break;
+					case " ":
+						k = "space";
+						break;
+					default:
+						k = chars[i];
+						break;
+				}
+				if (fixedMap[k] === undefined)
+					console.warn(`uv not loaded: ${k}`)
+				const uv = fixedMap[k] ?? fallbackUv;
+				const x = acc;
+				const y = lheight * 2 - (uv.baseline ?? 0);
+				const w = k !== "space" ? uv.w : 10;
+				const h = uv.h;
+				renderUv({
+					k, x, y, w, h,
+				});
+				if (showOutlines) {
+					ctx.strokeStyle = "#ff00ff";
+					ctx.lineWidth = 1;
+					ctx.strokeRect(x, y, w, h);
+				}
+				acc += w;
+			}
+		};
+
+		buttonShowText.onclick = () => {
+			showOutlines = checkboxShowOutlines.checked;
+			renderText(inputText.value);
+		};
+
+		buttonClear.onclick = () => {
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+		};
+
+		renderText("INITIAL TEST - Passed.");
+
+		return window;
+	}
+}
+
+interface UvDef {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+	baseline: number | null;
+}
+
+interface UvEnt {
+	k: string;
+	x: number;
+	y: number;
+	w?: number;
+	h?: number;
 }
