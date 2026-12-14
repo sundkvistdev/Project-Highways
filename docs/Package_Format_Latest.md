@@ -1,6 +1,6 @@
 # Project Highways: Package Format
 
-The term "Index file" may be used by this doc. It refers to the package's main manifest file, usually `index.json`, or `package.json`(the file name is neat, but reserved by Node.js. But for now, don't use[sad-face]). Both are permitted (yeah...). The index file must use the type `project_highways.package`.
+The term "Index file" may be used by this doc. It refers to the package's main manifest file, usually `index.json`, or `package.json`(the file name is neat, but reserved by Node.js. But for now, don't use). Both are permitted (yeah...). The index file must use the type `project_highways.package`.
 
 You may see several different ways of defining stuff in this doc, such as `import: { ... }`, `imports: [ { ... } ]`, and more. No, they are not required. You can have one of them, many of them or none at all. Do note, that conflicts between them lead to an error, that could be, for example, a duplicate identifier in the singular definition and the plural definition.
 

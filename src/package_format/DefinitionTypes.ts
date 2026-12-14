@@ -29,11 +29,11 @@ export function asVersionString(s: string): VersionString {
 }
 
 export interface BaseDefinition {
-	type?: "project_highways:base" | (string & {});
+	type?: "project_highways.base" | (string & {});
 }
 
 export interface PackageDefinition extends BaseDefinition {
-	type: "project_highways:package",
+	type: "project_highways.package",
 	/**
 	 * The namespaced ID of the package.
 	 * An ID is required for all definitions of type `project_highways:*` not of type `project_highways:base`.
@@ -66,7 +66,7 @@ export type FallbackTranslation = | {
 };
 
 export interface TranslationDefinition extends BaseDefinition {
-	type: "project_highways:translation",
+	type: "project_highways.translation",
 	/**
 	 * The namespaced ID of the translation.
 	 * All translation keys defined by this
@@ -92,6 +92,15 @@ export interface TranslationDefinition extends BaseDefinition {
 	translationFilePath?: string;
 }
 
+export interface ExperimentalBaseDefinition extends BaseDefinition {
+	type: "project_highways.experimental_base",
+	/**
+	 * The integral version of the experimental definition type.
+	 */
+	typeVersion: number;
+}
+
 export type Definition =
 	| BaseDefinition
-	| PackageDefinition;
+	| PackageDefinition
+	| TranslationDefinition;

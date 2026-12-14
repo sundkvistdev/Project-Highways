@@ -67,6 +67,14 @@
 		&.close {
 			--icon: url("../assets/icons/material-close.svg");
 		}
+
+		&.expand {
+			--icon: url("../assets/icons/material-expand.svg");
+		}
+
+		&.collapse {
+			--icon: url("../assets/icons/material-collapse.svg");
+		}
 	}
 
 	& .empty {
